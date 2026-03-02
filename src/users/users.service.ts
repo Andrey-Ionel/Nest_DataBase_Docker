@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DatabaseService } from '../database/database.service';
 
 export interface User {
   id: number;
@@ -9,43 +10,55 @@ export interface User {
 
 @Injectable()
 export class UsersService {
-  private users: User[] = [];
-  private nextId = 1;
+  constructor(private db: DatabaseService) {}
 
-  findAll(): User[] {
-    return this.users;
+  async findAll(): Promise<User[]> {
+    const result = await this.db.query('SELECT * FROM users');
+    return result.rows;
   }
 
-  findOne(id: number): User | undefined {
-    return this.users.find((u) => u.id === id);
+  async findOne(id: number): Promise<User | undefined> {
+    const result = await this.db.query('SELECT * FROM users WHERE id = $1', [
+      id,
+    ]);
+    return result.rows[0];
   }
 
-  create(name: string, email: string, password: string): User {
-    const user = { id: this.nextId++, name, email, password };
-    this.users.push(user);
-    return user;
+  async findByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.query('SELECT * FROM users WHERE email = $1', [
+      email,
+    ]);
+    return result.rows[0];
   }
 
-  update(id: number, data: Partial<User>): User | undefined {
-    const user = this.findOne(id);
-    if (!user) return undefined;
+  async create(name: string, email: string, password: string): Promise<User> {
+    const result = await this.db.query(
+      'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING *',
+      [name, email, password],
+    );
+    return result.rows[0];
+  }
 
+  async update(id: number, data: Partial<User>): Promise<User | undefined> {
     const filtered = Object.fromEntries(
       Object.entries(data).filter(([_, v]) => v !== undefined),
     );
 
-    Object.assign(user, filtered);
-    return user;
+    const keys = Object.keys(filtered);
+    if (keys.length === 0) return this.findOne(id);
+
+    const sets = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
+    const values = [...Object.values(filtered), id];
+
+    const result = await this.db.query(
+      `UPDATE users SET ${sets} WHERE id = $${keys.length + 1} RETURNING *`,
+      values,
+    );
+    return result.rows[0];
   }
 
-  remove(id: number): boolean {
-    const index = this.users.findIndex((u) => u.id === id);
-    if (index === -1) return false;
-    this.users.splice(index, 1);
-    return true;
-  }
-
-  findByEmail(email: string): User | undefined {
-    return this.users.find((u) => u.email === email);
+  async remove(id: number): Promise<boolean> {
+    const result = await this.db.query('DELETE FROM users WHERE id = $1', [id]);
+    return (result.rowCount ?? 0) > 0;
   }
 }

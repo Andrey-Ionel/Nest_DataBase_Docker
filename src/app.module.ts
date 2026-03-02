@@ -5,9 +5,10 @@ import { LoggerMiddleware } from './logger/logger.middleware';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { TokenLoggerMiddleware } from './auth/token-logger.middleware';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
-  imports: [UsersModule, AuthModule],
+  imports: [UsersModule, AuthModule, DatabaseModule],
   controllers: [AppController],
   providers: [AppService],
 })

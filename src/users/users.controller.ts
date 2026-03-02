@@ -23,37 +23,36 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @Get()
-  findAll() {
+  async findAll() {
     return this.usersService.findAll();
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    const user = this.usersService.findOne(+id);
+  async findOne(@Param('id') id: string) {
+    const user = await this.usersService.findOne(+id);
     if (!user) throw new NotFoundException(`User #${id} not found`);
     return user;
   }
 
   // @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() dto: CreateUserDto) {
+  async create(@Body() dto: CreateUserDto) {
     return this.usersService.create(dto.name, dto.email, dto.password);
   }
 
   @UseGuards(JwtAuthGuard)
   @Put(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    console.log('dto:', dto);
-    const user = this.usersService.update(+id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+    const user = await this.usersService.update(+id, dto);
     if (!user) throw new NotFoundException(`User #${id} not found`);
     return user;
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    const removed = this.usersService.remove(+id);
+  async remove(@Param('id') id: string) {
+    const removed = await this.usersService.remove(+id);
     if (!removed) throw new NotFoundException(`User #${id} not found`);
     return { message: `User #${id} deleted` };
   }
