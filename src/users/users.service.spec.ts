@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
+import { UsersController } from './users.controller';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -9,7 +10,7 @@ describe('UsersService', () => {
       providers: [UsersService],
     }).compile();
 
-    service = module.get<UsersService>(UsersService);
+    service = module.get<UsersService>(UsersService) as UsersService;
   });
 
   it('should be defined', () => {

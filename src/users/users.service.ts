@@ -4,6 +4,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  password: string;
 }
 
 @Injectable()
@@ -19,17 +20,21 @@ export class UsersService {
     return this.users.find((u) => u.id === id);
   }
 
-  create(name: string, email: string): User {
-    const user = { id: this.nextId++, name, email };
+  create(name: string, email: string, password: string): User {
+    const user = { id: this.nextId++, name, email, password };
     this.users.push(user);
     return user;
   }
 
-  update(id: number, name: string, email: string): User | undefined {
+  update(id: number, data: Partial<User>): User | undefined {
     const user = this.findOne(id);
     if (!user) return undefined;
-    user.name = name;
-    user.email = email;
+
+    const filtered = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== undefined),
+    );
+
+    Object.assign(user, filtered);
     return user;
   }
 
@@ -38,5 +43,9 @@ export class UsersService {
     if (index === -1) return false;
     this.users.splice(index, 1);
     return true;
+  }
+
+  findByEmail(email: string): User | undefined {
+    return this.users.find((u) => u.email === email);
   }
 }
